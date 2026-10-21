@@ -160,6 +160,21 @@ describe("CRC specified", () => {
     checkResult(strippedData, expected);
   });
 
+  it("Frame Type B with CRC and trailing data", () => {
+    const data = "1444AE0C7856341201078C2027780B134365877AC51234";
+    const expected = "1444AE0C7856341201078C2027780B13436587";
+    const strippedData = handleCrc(data, true);
+    checkResult(strippedData, expected);
+  });
+
+  it("Frame Type B with wrong CRC and trailing data", () => {
+    const data = "1444AE0C7856341201078C2027780B134365877AC41234";
+
+    expect(() => handleCrc(data, true)).toThrowErrorMatchingInlineSnapshot(
+      "[CRC_ERROR: Telegram data is too short! Expected at least 25 bytes, but got only 23]"
+    );
+  });
+
   it("Frame Type B with CRC and 3rd block", () => {
     const data =
       "8644AE0C7856341201078C2027780B134365877AC5111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111E6781234567890F4EE";
