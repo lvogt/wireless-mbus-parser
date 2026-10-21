@@ -167,6 +167,15 @@ function stripAndCheckCrc(data: Buffer) {
     } else {
       throw new ParserError("CRC_ERROR", "Frame type B CRC check failed!");
     }
+  } else if (getSizeOfTypeAWithCrc(data) > data.length) {
+    // too short for type A - type B with trailing data, e.g. the LQI and
+    // RSSI a receiver appended, or a truncated type A
+    const trimmedData = trimData(data);
+    if (checkFrameTypeBCrc(trimmedData)) {
+      return stripFrameTypeBCrc(trimmedData);
+    }
+    // reports what type A is missing
+    return stripAndCheckCrcTypeA(data);
   } else {
     // type A with CRC (or trailing data...)
     return stripAndCheckCrcTypeA(data);
