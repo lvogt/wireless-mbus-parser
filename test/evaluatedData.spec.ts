@@ -335,6 +335,35 @@ describe("Raw Data Records - LVAR", () => {
     ]);
   });
 
+  it("Single value - Date recurring every year", () => {
+    const result = decode("426cfffc");
+
+    expect(result).toEqual([
+      {
+        description: "Time point",
+        type: EvaluatedDataType.Date,
+        unit: "",
+        value: new Date("2127-12-31T00:00:00.000Z"),
+        info: {
+          ...info("VIF_TIME_POINT_DATE", "time_point", { storageNo: 1 }),
+          recurringDate: { year: null, month: 12, day: 31 },
+        },
+      },
+    ]);
+  });
+
+  it.each([
+    { data: "026c7f3c", description: "a literal date" },
+    { data: "026cffff", description: "a missing date" },
+    { data: "046cfffc0000", description: "a value which is not type G" },
+    { data: "046d220cfffc", description: "a type F date" },
+  ])("No recurring date for $description", ({ data }) => {
+    const result = decode(data);
+
+    expect(result).toHaveLength(1);
+    expect(result[0].info).not.toHaveProperty("recurringDate");
+  });
+
   it("Single value - Time offset - Binary number", () => {
     const result = decode("cd016de20330");
 

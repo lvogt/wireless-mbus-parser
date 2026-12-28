@@ -126,6 +126,15 @@ describe("Techem", () => {
     expect(currentDate?.value).toEqual(
       new Date(new Date().getFullYear(), 5, 25)
     );
+
+    // the missing date must not be taken for one which recurs every year
+    const lastPeriodDate = result.data.find(
+      (data) =>
+        data.info.legacyVif === "VIF_TIME_POINT_DATE" &&
+        data.info.storageNo === 1
+    );
+    expect(lastPeriodDate?.value).toEqual(date("1999-11-30T00:00:00.000Z"));
+    expect(lastPeriodDate?.info).not.toHaveProperty("recurringDate");
   });
 
   it("HCA version 0x69", async () => {
