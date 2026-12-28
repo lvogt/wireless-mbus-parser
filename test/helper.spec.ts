@@ -91,6 +91,9 @@ describe("decodeDateTimeTypeF", () => {
     { data: 0x2a243216, expected: "2017-10-04T18:22:00.000Z" },
     { data: 0x18d90619, expected: "2014-08-25T06:25:00.000Z" },
     { data: 0x28443428, expected: "2018-08-04T20:40:00.000Z" },
+    { data: 0x7cff0c22, expected: "2063-12-31T12:34:00.000Z" },
+    { data: 0x8c1f0c22, expected: "2064-12-31T12:34:00.000Z" },
+    { data: 0xcc7f0c22, expected: "2099-12-31T12:34:00.000Z" },
   ])("Date $expected", ({ data, expected }) => {
     const result = decodeDateTimeTypeF(data);
     expect(result.toISOString()).toBe(expected);

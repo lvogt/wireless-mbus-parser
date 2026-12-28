@@ -138,7 +138,8 @@ export function decodeDateTimeTypeF(value: number) {
   const hours = (value & 0x1f00) >> 8;
   const day = (value & 0x1f0000) >> 16;
   const month = (value & 0x0f000000) >> 24;
-  const year = ((value & 0xf0000000) >> 25) | ((value & 0xe00000) >> 21);
+  // unsigned shift - bit 31 is part of the year and not a sign
+  const year = ((value & 0xf0000000) >>> 25) | ((value & 0xe00000) >> 21);
   return new Date(year + 2000, month - 1, day, hours, minutes, 0);
 }
 
