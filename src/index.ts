@@ -22,6 +22,7 @@ export type {
   CachedDataRecordHeaders,
   DataType,
   EvaluatedData,
+  RecurringDate,
   DataInformationBlock,
   PrimaryVif,
   PrimaryVifNumber,

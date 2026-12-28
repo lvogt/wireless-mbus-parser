@@ -138,6 +138,13 @@ export const EvaluatedDataType = {
 export type EvaluatedDataType =
   (typeof EvaluatedDataType)[keyof typeof EvaluatedDataType];
 
+// The parts of a date as they were transmitted, null stands for "every"
+export interface RecurringDate {
+  year: number | null;
+  month: number | null;
+  day: number | null;
+}
+
 export interface EvaluatedData {
   value: DataType | Date;
   unit: string;
@@ -148,6 +155,8 @@ export interface EvaluatedData {
     name: string;
     extensionNames: string[];
     recordError?: string;
+    // only set for a date which recurs, e.g. every year
+    recurringDate?: RecurringDate;
     tariff: number;
     deviceUnit: number;
     storageNo: number;

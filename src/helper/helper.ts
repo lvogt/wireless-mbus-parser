@@ -7,6 +7,7 @@ import type {
   MeterData,
   PrimaryVif,
   PrimaryVifString,
+  RecurringDate,
   WiredLinkLayer,
 } from "@/types";
 
@@ -155,6 +156,35 @@ export function decodeDateTypeG(value: number) {
   return new Date(year + 2000, month - 1, day);
 }
 
+// A type G date can recur: day 0 is every day, month 15 every month and year
+// 127 every year. A Date cannot express that and rolls over instead, so the
+// parts are returned as they were transmitted.
+export function decodeRecurringDateTypeG(
+  value: number
+): RecurringDate | undefined {
+  const day = value & 0x1f;
+  const month = (value & 0x0f00) >> 8;
+  const year = ((value & 0xf000) >> 9) | ((value & 0xe0) >> 5);
+
+  if (day !== 0 && month !== 15 && year !== 127) {
+    return undefined;
+  }
+
+  // all bits set is rather a missing date than the 31st of every month, and a
+  // month which does not exist (e.g. all bits zero) is no date at all
+  const isUnset = (value & 0xffff) === 0xffff;
+  const isMonthValid = (month >= 1 && month <= 12) || month === 15;
+  if (isUnset || !isMonthValid) {
+    return undefined;
+  }
+
+  return {
+    year: year === 127 ? null : year + 2000,
+    month: month === 15 ? null : month,
+    day: day === 0 ? null : day,
+  };
+}
+
 export function decodeDateTimeTypeI(value: number) {
   // value is a 48bit int - msb = 0x00 / unused
   //   YYYY MMMM YYYD DDDD WWWh hhhh 00mm mmmm 00ss ssss
@@ -233,6 +263,12 @@ export function encodeDateTypeG(date: Date) {
   const day = date.getDate();
   const month = date.getMonth() + 1;
   const year = date.getFullYear() - 2000;
+
+  // an unset date decodes to one before 2000, which is not representable - its
+  // year would wrap around to 127, the marker for every year
+  if (year < 0) {
+    return 0;
+  }
 
   const yearLSB = year & 0b111;
   const yearMSB = (year & 0b1111000) >> 3;

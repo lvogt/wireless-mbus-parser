@@ -144,6 +144,24 @@ A VIF or extension the parser does not know is named after its code, e.g.
 `unknown_vif_fd_25` or `manufacturer_specific_vife_7`, so that two of them stay
 apart. Such a name changes when the parser learns the code.
 
+## Recurring Dates
+
+A meter can send a date which recurs, e.g. a billing date on the 31st of
+December of every year. A `Date` cannot express that: `value` is a fixed date in
+2127 then, and even its day and month can be off, as a date which does not exist
+rolls over. `info.recurringDate` states the parts as they were transmitted, with
+`null` for "every":
+
+```typescript
+const { recurringDate } = value.info;
+// { year: null, month: 12, day: 31 } - every 31st of December
+// { year: 2026, month: null, day: 1 } - the first of every month in 2026
+```
+
+It is not set for an ordinary date, and `value` should not be used if it is.
+Only dates without a time (type G) are supported. A date with all bits set is
+taken for a missing one and not reported as recurring.
+
 ## Compact Frames
 
 Compact frames (CI 0x79) contain values without the data record headers
@@ -350,6 +368,14 @@ configuration file as it is.
 - TCH smoke detector?
 
 ## Changelog
+
+### Unreleased
+
+- `info.recurringDate` states the parts of a date which recurs, e.g. every
+  year - see [Recurring Dates](#recurring-dates)
+- The year of a date with time (type F) was wrong from 2064 onwards
+- A missing last period date of a Techem meter is reported as 1999-11-30
+  instead of 2127-11-30
 
 ### 1.6.0
 

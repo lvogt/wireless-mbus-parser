@@ -9,6 +9,7 @@ import {
   decodeManufacturer,
   decodeNoYearDateType2Techem,
   decodeNoYearDateTypeTechem,
+  decodeRecurringDateTypeG,
   encodeDateTypeG,
   getDeviceState,
   guessDeviceId,
@@ -81,6 +82,43 @@ describe("decodeDateTypeG", () => {
 
     const roundTrip = encodeDateTypeG(result);
     expect(roundTrip).toEqual(data);
+  });
+});
+
+describe("encodeDateTypeG", () => {
+  it("Encodes a date before 2000 as unset", () => {
+    const result = encodeDateTypeG(new Date("1999-11-30"));
+    expect(result).toBe(0);
+    expect(decodeDateTypeG(result).toISOString()).toBe(
+      "1999-11-30T00:00:00.000Z"
+    );
+  });
+});
+
+describe("decodeRecurringDateTypeG", () => {
+  it.each([
+    { data: 0xfcff, expected: { year: null, month: 12, day: 31 } },
+    { data: 0xf1e1, expected: { year: null, month: 1, day: 1 } },
+    { data: 0xf2fd, expected: { year: null, month: 2, day: 29 } },
+    { data: 0x3f41, expected: { year: 2026, month: null, day: 1 } },
+    { data: 0x3640, expected: { year: 2026, month: 6, day: null } },
+    { data: 0xffe1, expected: { year: null, month: null, day: 1 } },
+    { data: 0xffe0, expected: { year: null, month: null, day: null } },
+    // the value is read as a signed integer
+    { data: 0xfcff - 0x10000, expected: { year: null, month: 12, day: 31 } },
+  ])("Recurring date $data", ({ data, expected }) => {
+    expect(decodeRecurringDateTypeG(data)).toEqual(expected);
+  });
+
+  it.each([
+    { data: 0x3c7f, description: "a literal date" },
+    { data: 0xffff, description: "all bits set" },
+    { data: -1, description: "all bits set (signed)" },
+    { data: 0x0000, description: "all bits zero" },
+    { data: 0xf0e1, description: "month 0" },
+    { data: 0xfde1, description: "month 13" },
+  ])("Not recurring - $description", ({ data }) => {
+    expect(decodeRecurringDateTypeG(data)).toBeUndefined();
   });
 });
 

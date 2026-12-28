@@ -11,6 +11,7 @@ import {
   decodeDateTimeTypeF,
   decodeDateTimeTypeI,
   decodeDateTypeG,
+  decodeRecurringDateTypeG,
 } from "@/helper/helper";
 import {
   type DataRecord,
@@ -192,12 +193,23 @@ export function applyDateDefault(
   }
 
   const date = decodeDateTypeG(dataRecord.value);
+  const info: EvaluatedData["info"] = getInfo(vif, dataRecord);
+
+  // type G is a 16 bit value, the markers have no meaning in any other one
+  const recurringDate =
+    dataRecord.header.dib.dataField === DIF_DATATYPE_INT16
+      ? decodeRecurringDateTypeG(dataRecord.value)
+      : undefined;
+  if (recurringDate !== undefined) {
+    info.recurringDate = recurringDate;
+  }
+
   return {
     value: date,
     unit: "",
     description: vif.description,
     type: EvaluatedDataType.Date,
-    info: getInfo(vif, dataRecord),
+    info,
   };
 }
 
