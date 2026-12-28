@@ -369,13 +369,15 @@ configuration file as it is.
 
 ## Changelog
 
-### Unreleased
+### 1.7.0
 
 - `info.recurringDate` states the parts of a date which recurs, e.g. every
   year - see [Recurring Dates](#recurring-dates)
 - The year of a date with time (type F) was wrong from 2064 onwards
 - A missing last period date of a Techem meter is reported as 1999-11-30
   instead of 2127-11-30
+- A frame type B with CRC is accepted with trailing data as well, e.g. the LQI
+  and RSSI a receiver appended
 
 ### 1.6.0
 
